@@ -19,6 +19,8 @@
 # You should have received a copy of the GNU General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+import asyncio
+
 import pytest
 import pytest_asyncio
 from pytestqt.qtbot import QtBot
@@ -27,7 +29,7 @@ from lsst.ts.m2gui.display import ItemActuator, ViewMirror
 
 
 @pytest_asyncio.fixture
-def widget(qtbot: QtBot) -> ViewMirror:
+async def widget(qtbot: QtBot) -> ViewMirror:
     widget = ViewMirror(bypass_signal=True)
     widget.add_item_actuator(1, "alias", 0, 0.5)
 
@@ -46,7 +48,8 @@ async def test_show_selected_actuator_force(widget: ViewMirror) -> None:
     assert text_force.isVisible() is False
 
     select_actuator(widget)
-    await widget._show_selected_actuator_force()
+    widget._show_selected_actuator_force()
+    await asyncio.sleep(1)
 
     assert text_force.isVisible() is True
 

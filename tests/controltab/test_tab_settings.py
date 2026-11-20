@@ -44,9 +44,12 @@ from lsst.ts.m2gui.controltab import TabSettings
 
 
 @pytest_asyncio.fixture
-def widget(qtbot: QtBot) -> TabSettings:
+async def widget(qtbot: QtBot) -> TabSettings:
     widget = TabSettings("Settings", Model(logging.getLogger()))
     qtbot.addWidget(widget)
+
+    # Qt processes the pending timeouts outside the asyncio loop after a test
+    widget._timer.stop()
 
     return widget
 
@@ -95,13 +98,15 @@ def test_init(widget: TabSettings) -> None:
 @pytest.mark.asyncio
 async def test_callback_use_external_elevation_angle(widget: TabSettings) -> None:
     # Use the external elevation angle
-    await widget._callback_use_external_elevation_angle(Qt.CheckState.Checked.value)
+    widget._callback_use_external_elevation_angle(Qt.CheckState.Checked.value)
+    await asyncio.sleep(1)
 
     assert widget._settings["enable_angle_comparison"].isChecked() is True
     assert widget._settings["enable_angle_comparison"].isEnabled() is False
 
     # Use the internal elevation angle
-    await widget._callback_use_external_elevation_angle(Qt.CheckState.Unchecked.value)
+    widget._callback_use_external_elevation_angle(Qt.CheckState.Unchecked.value)
+    await asyncio.sleep(1)
 
     assert widget._settings["enable_angle_comparison"].isEnabled() is True
 

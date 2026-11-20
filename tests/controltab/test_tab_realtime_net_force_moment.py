@@ -19,6 +19,7 @@
 # You should have received a copy of the GNU General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+import asyncio
 import logging
 
 import pytest
@@ -30,9 +31,12 @@ from lsst.ts.m2gui.controltab import TabRealtimeNetForceMoment
 
 
 @pytest_asyncio.fixture
-def widget(qtbot: QtBot) -> TabRealtimeNetForceMoment:
+async def widget(qtbot: QtBot) -> TabRealtimeNetForceMoment:
     widget = TabRealtimeNetForceMoment("Realtime Data", Model(logging.getLogger()))
     qtbot.addWidget(widget)
+
+    # Qt processes the pending timeouts outside the asyncio loop after a test
+    widget._timer.stop()
 
     return widget
 
@@ -42,7 +46,8 @@ async def test_callback_time_out(widget: TabRealtimeNetForceMoment) -> None:
     for idx in range(len(widget.net_force_moment)):
         widget.net_force_moment[idx] = (idx + 1) * 0.1
 
-    await widget._callback_time_out()
+    widget._callback_time_out()
+    await asyncio.sleep(1)
 
     for idx, figure in enumerate(widget._figures.values()):
         assert figure.get_points(0)[-1].y() == (idx + 1) * 0.1

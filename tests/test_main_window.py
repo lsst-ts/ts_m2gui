@@ -29,20 +29,36 @@ from pytestqt.qtbot import QtBot
 
 from lsst.ts.m2com import get_config_dir, read_yaml_file
 from lsst.ts.m2gui import MainWindow
+from lsst.ts.m2gui.controltab import TabCellStatus, TabDetailedForce, TabNetForceMoment, TabSettings
+
+
+def _stop_timers(widget: MainWindow) -> None:
+    # pytest-qt processes the pending Qt events outside the asyncio loop after
+    # each test. Stop the timer to avoid its asyncSlot callback running there.
+    for tab in [*widget._control_tabs._tabs, widget._tab_settings]:
+        if isinstance(tab, TabNetForceMoment):
+            tab._tab_realtime_net_force_moment_total._timer.stop()
+            tab._tab_realtime_force_balance._timer.stop()
+        elif isinstance(tab, (TabCellStatus, TabDetailedForce, TabSettings)):
+            tab._timer.stop()
 
 
 @pytest_asyncio.fixture
-def widget(qtbot: QtBot) -> MainWindow:
+async def widget(qtbot: QtBot) -> MainWindow:
     widget = MainWindow(False, False, False, log_level=13)
     qtbot.addWidget(widget)
+
+    _stop_timers(widget)
 
     return widget
 
 
 @pytest_asyncio.fixture
-def widget_sim(qtbot: QtBot) -> MainWindow:
+async def widget_sim(qtbot: QtBot) -> MainWindow:
     widget_sim = MainWindow(False, False, True)
     qtbot.addWidget(widget_sim)
+
+    _stop_timers(widget_sim)
 
     return widget_sim
 

@@ -31,7 +31,7 @@ from lsst.ts.m2gui.controltab import TabConfigView
 
 
 @pytest_asyncio.fixture
-def widget(qtbot: QtBot) -> TabConfigView:
+async def widget(qtbot: QtBot) -> TabConfigView:
     widget = TabConfigView("Configuration View", Model(logging.getLogger()))
     qtbot.addWidget(widget)
 

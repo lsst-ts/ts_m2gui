@@ -33,7 +33,7 @@ from lsst.ts.m2gui.controltab import TabActuatorControl
 
 
 @pytest_asyncio.fixture
-def widget(qtbot: QtBot) -> TabActuatorControl:
+async def widget(qtbot: QtBot) -> TabActuatorControl:
     widget = TabActuatorControl("Actuator Control", Model(logging.getLogger()))
     qtbot.addWidget(widget)
 
@@ -51,9 +51,9 @@ def test_init(widget: TabActuatorControl) -> None:
 @pytest.mark.asyncio
 async def test_callback_script_load_script(widget: TabActuatorControl) -> None:
     file_name = "/a/b/c"
-    name = await widget._callback_script_load_script(file_name=file_name, bypass_load=True)
+    widget._callback_script_load_script(file_name=file_name, bypass_load=True)
+    await asyncio.sleep(1)
 
-    assert name == "c"
     assert widget._info_script["file"].text() == file_name
 
 

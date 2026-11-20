@@ -21,6 +21,7 @@
 
 import logging
 
+import pytest
 import pytest_asyncio
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QPalette
@@ -33,7 +34,7 @@ from lsst.ts.xml.enums import MTM2
 
 
 @pytest_asyncio.fixture
-def widget(qtbot: QtBot) -> TabIlc:
+async def widget(qtbot: QtBot) -> TabIlc:
     widget = TabIlc("ILC", Model(logging.getLogger()), NUM_ACTUATOR)
     qtbot.addWidget(widget)
 
@@ -41,7 +42,7 @@ def widget(qtbot: QtBot) -> TabIlc:
 
 
 @pytest_asyncio.fixture
-def widget_monitor(qtbot: QtBot) -> TabIlc:
+async def widget_monitor(qtbot: QtBot) -> TabIlc:
     widget_monitor = TabIlc("ILC", Model(logging.getLogger()), NUM_ACTUATOR + 1)
     qtbot.addWidget(widget_monitor)
 
@@ -74,7 +75,8 @@ def test_init_monitor(widget_monitor: TabIlc) -> None:
         assert widget_monitor._commands[name].isEnabled() is False
 
 
-def test_update_offset_and_sensitivity_based_on_channel(widget: TabIlc) -> None:
+@pytest.mark.asyncio
+async def test_update_offset_and_sensitivity_based_on_channel(widget: TabIlc) -> None:
     widget._labels["main_offset_2"].setText("10.00001")
     widget._labels["main_sensitivity_2"].setText("5.00002")
     widget._command_parameters["channel"].setValue(2)
@@ -107,7 +109,8 @@ def test_get_mode_monitor(widget_monitor: TabIlc) -> None:
     assert widget_monitor._get_mode() == MTM2.InnerLoopControlMode.Enabled
 
 
-def test_get_zero_based_channel_offset_sensitivity(widget: TabIlc) -> None:
+@pytest.mark.asyncio
+async def test_get_zero_based_channel_offset_sensitivity(widget: TabIlc) -> None:
     widget._command_parameters["channel"].setValue(3)
     widget._command_parameters["offset"].setValue(-50.0)
     widget._command_parameters["sensitivity"].setValue(5.0)
@@ -119,7 +122,8 @@ def test_get_zero_based_channel_offset_sensitivity(widget: TabIlc) -> None:
     assert sensitivity == 5.0
 
 
-def test_get_selected_command(widget: TabIlc) -> None:
+@pytest.mark.asyncio
+async def test_get_selected_command(widget: TabIlc) -> None:
     assert widget._get_selected_command() == "set_mode"
 
     widget._commands["reset"].setChecked(True)

@@ -33,7 +33,7 @@ from lsst.ts.m2gui.controltab import TabRigidBodyPos
 
 
 @pytest_asyncio.fixture
-def widget(qtbot: QtBot) -> TabRigidBodyPos:
+async def widget(qtbot: QtBot) -> TabRigidBodyPos:
     widget = TabRigidBodyPos("Rigid Body Position", Model(logging.getLogger()))
     qtbot.addWidget(widget)
 

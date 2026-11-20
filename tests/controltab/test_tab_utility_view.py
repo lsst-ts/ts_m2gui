@@ -34,7 +34,7 @@ from lsst.ts.xml.enums import MTM2
 
 
 @pytest_asyncio.fixture
-def widget(qtbot: QtBot) -> TabUtilityView:
+async def widget(qtbot: QtBot) -> TabUtilityView:
     widget = TabUtilityView("Utility View", Model(logging.getLogger()))
     qtbot.addWidget(widget)
 
