@@ -34,7 +34,7 @@ from lsst.ts.xml.enums import MTM2
 
 
 @pytest_asyncio.fixture
-def widget(qtbot: QtBot) -> TabOverview:
+async def widget(qtbot: QtBot) -> TabOverview:
     widget = TabOverview("Overview", Model(logging.getLogger()))
     qtbot.addWidget(widget)
 
@@ -88,7 +88,8 @@ async def test_callback_signal_message(widget: TabOverview) -> None:
     assert widget._window_log.toPlainText() == message
 
 
-def test_callback_clear(qtbot: QtBot, widget: TabOverview) -> None:
+@pytest.mark.asyncio
+async def test_callback_clear(qtbot: QtBot, widget: TabOverview) -> None:
     signal_message = SignalMessage()
     widget.set_signal_message(signal_message)
 
@@ -96,6 +97,9 @@ def test_callback_clear(qtbot: QtBot, widget: TabOverview) -> None:
     signal_message.message.emit(message)
 
     qtbot.mouseClick(widget._button_clear, Qt.LeftButton)
+
+    # Let the slots triggered by the signals run in the event loop
+    await asyncio.sleep(1)
 
     assert widget._window_log.toPlainText() == ""
 

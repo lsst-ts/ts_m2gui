@@ -35,7 +35,7 @@ from lsst.ts.xml.enums import MTM2
 
 
 @pytest_asyncio.fixture
-def widget(qtbot: QtBot) -> TabDiagnostics:
+async def widget(qtbot: QtBot) -> TabDiagnostics:
     widget = TabDiagnostics("Diagnostics", Model(logging.getLogger()))
     qtbot.addWidget(widget)
 
@@ -67,7 +67,8 @@ async def test_callback_control_digital_status_wrong_state(widget: TabDiagnostic
     assert control.text() == "ON"
 
     # Should fail in the wrong state
-    await widget._callback_control_digital_status(2, is_prompted=False)
+    widget._callback_control_digital_status(2, is_prompted=False)
+    await asyncio.sleep(1)
 
     # Sleep so the event loop can access CPU to handle the signal
     await asyncio.sleep(1)

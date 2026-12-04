@@ -6,6 +6,14 @@
 Version History
 ##################
 
+.. _lsst.ts.m2gui-1.2.4:
+
+-------------
+1.2.4
+-------------
+
+* Fix the unit tests from the ``qasync`` 0.29.0a1 version and remove the workaround.
+
 .. _lsst.ts.m2gui-1.2.3:
 
 -------------

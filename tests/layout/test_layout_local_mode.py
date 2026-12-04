@@ -41,7 +41,7 @@ class MockWidget(TabDefault):
 
 
 @pytest_asyncio.fixture
-def widget(qtbot: QtBot) -> MockWidget:
+async def widget(qtbot: QtBot) -> MockWidget:
     widget = MockWidget("Mock", Model(logging.getLogger()))
     qtbot.addWidget(widget)
 

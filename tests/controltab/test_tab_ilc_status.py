@@ -41,7 +41,7 @@ def get_ilc_details_file() -> Path:
 
 
 @pytest_asyncio.fixture
-def widget(qtbot: QtBot) -> TabIlcStatus:
+async def widget(qtbot: QtBot) -> TabIlcStatus:
     widget = TabIlcStatus("ILC Status", Model(logging.getLogger()))
     qtbot.addWidget(widget)
 
@@ -102,7 +102,8 @@ async def test_callback_ilc_state_check_not_idle(widget: TabIlcStatus) -> None:
     widget.model.controller.closed_loop_control_mode = MTM2.ClosedLoopControlMode.TelemetryOnly
 
     # Should return immediately
-    await widget._callback_ilc_state_check(is_prompted=False)
+    widget._callback_ilc_state_check(is_prompted=False)
+    await asyncio.sleep(1)
 
 
 @pytest.mark.asyncio
@@ -110,7 +111,8 @@ async def test_callback_ilc_state_enable_not_idle(widget: TabIlcStatus) -> None:
     widget.model.controller.closed_loop_control_mode = MTM2.ClosedLoopControlMode.TelemetryOnly
 
     # Should return immediately
-    await widget._callback_ilc_state_enable(is_prompted=False)
+    widget._callback_ilc_state_enable(is_prompted=False)
+    await asyncio.sleep(1)
 
 
 @pytest.mark.asyncio
@@ -145,7 +147,8 @@ async def test_callback_power_communication_not_idle(widget: TabIlcStatus) -> No
     widget.model.controller.closed_loop_control_mode = MTM2.ClosedLoopControlMode.TelemetryOnly
 
     # Should return immediately
-    await widget._callback_power_communication(True, is_prompted=False)
+    widget._callback_power_communication(True, is_prompted=False)
+    await asyncio.sleep(1)
 
 
 def test_enable_power_commands(widget: TabIlcStatus) -> None:
@@ -171,7 +174,8 @@ async def test_callback_signal_ilc_status_server_id(widget: TabIlcStatus) -> Non
         "firmwareRevision": "1.2",
         "firmwareName": "Electromechanical ILC (c)2017 AURA-LSST",
     }
-    await widget._callback_signal_ilc_status_server_id(server_id)
+    widget._callback_signal_ilc_status_server_id(server_id)
+    await asyncio.sleep(1)
 
     assert widget._ilcs[1]._labels["unique_id"].text() == "1001"
     assert widget._ilcs[1]._labels["application_type"].text() == "Temperature Monitor (4)"
@@ -191,7 +195,8 @@ async def test_callback_signal_ilc_status_server_status(widget: TabIlcStatus) ->
         "status": 0,
         "faults": 0,
     }
-    await widget._callback_signal_ilc_status_server_status(server_status)
+    widget._callback_signal_ilc_status_server_status(server_status)
+    await asyncio.sleep(1)
 
     assert widget._ilcs[1]._labels["mode"].text() == MTM2.InnerLoopControlMode.Disabled.name
 
@@ -199,7 +204,8 @@ async def test_callback_signal_ilc_status_server_status(widget: TabIlcStatus) ->
 @pytest.mark.asyncio
 async def test_callback_signal_ilc_status_scan_rate(widget: TabIlcStatus) -> None:
     address_rate = (1, 5)
-    await widget._callback_signal_ilc_status_scan_rate(address_rate)
+    widget._callback_signal_ilc_status_scan_rate(address_rate)
+    await asyncio.sleep(1)
 
     assert widget._ilcs[1]._labels["rate"].text() == "240 (5)"
 
@@ -215,7 +221,8 @@ async def test_callback_signal_ilc_status_calibration_data(widget: TabIlcStatus)
         "backupOffsets": [1.0, 2.0, 3.0, 4.0],
         "backupSensitivities": [1.0, 2.0, 3.0, 4.0],
     }
-    await widget._callback_signal_ilc_status_calibration_data(calibration_data)
+    widget._callback_signal_ilc_status_calibration_data(calibration_data)
+    await asyncio.sleep(1)
 
     for idx in range(4):
         assert widget._ilcs[1]._labels[f"main_gain_{idx + 1}"].text() == f"{float(idx + 1):.6e}"

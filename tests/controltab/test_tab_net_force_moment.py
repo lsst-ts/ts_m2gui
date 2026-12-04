@@ -32,9 +32,13 @@ from lsst.ts.m2gui.controltab import TabNetForceMoment
 
 
 @pytest_asyncio.fixture
-def widget(qtbot: QtBot) -> TabNetForceMoment:
+async def widget(qtbot: QtBot) -> TabNetForceMoment:
     widget = TabNetForceMoment("Net Force/Moment", Model(logging.getLogger()))
     qtbot.addWidget(widget)
+
+    # Qt processes the pending timeouts outside the asyncio loop after a test
+    widget._tab_realtime_net_force_moment_total._timer.stop()
+    widget._tab_realtime_force_balance._timer.stop()
 
     return widget
 

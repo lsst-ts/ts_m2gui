@@ -31,9 +31,12 @@ from lsst.ts.m2gui.controltab import TabDetailedForce
 
 
 @pytest_asyncio.fixture
-def widget(qtbot: QtBot) -> TabDetailedForce:
+async def widget(qtbot: QtBot) -> TabDetailedForce:
     widget = TabDetailedForce("Detailed Force", Model(logging.getLogger()))
     qtbot.addWidget(widget)
+
+    # Qt processes the pending timeouts outside the asyncio loop after a test
+    widget._timer.stop()
 
     return widget
 
@@ -46,7 +49,8 @@ async def test_callback_time_out(widget: TabDetailedForce) -> None:
     widget._forces_latest_axial.f_error[7] = 0.249
     widget._forces_latest_axial.position_in_mm[10] = 123
     widget._forces_latest_axial.step[13] = 34
-    await widget._callback_time_out()
+    widget._callback_time_out()
+    await asyncio.sleep(1)
 
     assert widget._forces["f_hc"][3].text() == "1.23"
     assert widget._forces["f_cur"][5].text() == "0.20"
@@ -60,7 +64,8 @@ async def test_callback_time_out(widget: TabDetailedForce) -> None:
     widget._forces_latest_tangent.f_error[2] = 0.249
     widget._forces_latest_tangent.position_in_mm[3] = 123
     widget._forces_latest_tangent.step[4] = 34
-    await widget._callback_time_out()
+    widget._callback_time_out()
+    await asyncio.sleep(1)
 
     assert widget._forces["f_hc"][72].text() == "1.23"
     assert widget._forces["f_cur"][73].text() == "0.20"

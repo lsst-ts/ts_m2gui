@@ -36,7 +36,7 @@ SLEEP_TIME_SHORT = 1
 
 
 @pytest_asyncio.fixture
-def widget(qtbot: QtBot) -> TabLimitSwitchStatus:
+async def widget(qtbot: QtBot) -> TabLimitSwitchStatus:
     widget = TabLimitSwitchStatus("Limit Switch Status", Model(logging.getLogger()))
 
     qtbot.addWidget(widget)

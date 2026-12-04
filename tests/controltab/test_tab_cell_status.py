@@ -47,10 +47,13 @@ def get_cell_geometry_file() -> Path:
 
 
 @pytest_asyncio.fixture
-def widget(qtbot: QtBot) -> TabCellStatus:
+async def widget(qtbot: QtBot) -> TabCellStatus:
     widget = TabCellStatus("Cell Status", Model(logging.getLogger()), bypass_signal=True)
     widget.read_cell_geometry_file(get_cell_geometry_file())
     qtbot.addWidget(widget)
+
+    # Qt processes the pending timeouts outside the asyncio loop after a test
+    widget._timer.stop()
 
     return widget
 
@@ -187,7 +190,8 @@ async def test_callback_time_out(widget: TabCellStatus) -> None:
     widget._forces_axial.f_cur[1] = 100
     widget._forces_axial.f_error[1] = 72
     widget._forces_tangent.f_error[-1] = -12
-    await widget._callback_time_out()
+    widget._callback_time_out()
+    await asyncio.sleep(1)
 
     assert widget._forces_axial.f_cur[1] == 100
     assert widget._view_mirror.actuators[1].magnitude == 100

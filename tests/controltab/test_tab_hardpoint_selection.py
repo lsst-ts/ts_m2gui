@@ -38,7 +38,7 @@ def get_cell_geometry_file() -> Path:
 
 
 @pytest_asyncio.fixture
-def widget(qtbot: QtBot) -> TabHardpointSelection:
+async def widget(qtbot: QtBot) -> TabHardpointSelection:
     widget = TabHardpointSelection("Hardpoints", Model(logging.getLogger()))
     widget.read_cell_geometry_file(get_cell_geometry_file())
     qtbot.addWidget(widget)

@@ -42,7 +42,7 @@ def get_error_list_file() -> Path:
 
 
 @pytest_asyncio.fixture
-def widget(qtbot: QtBot) -> TabAlarmWarn:
+async def widget(qtbot: QtBot) -> TabAlarmWarn:
     widget = TabAlarmWarn("Alarms/Warnings", Model(logging.getLogger()))
     widget.read_error_list_file(get_error_list_file())
 
@@ -125,7 +125,8 @@ def _get_widget_item_center(widget: TabAlarmWarn, item_text: str) -> QPoint:
     return rect.center()
 
 
-def test_get_selected_error_codes(widget: TabAlarmWarn) -> None:
+@pytest.mark.asyncio
+async def test_get_selected_error_codes(widget: TabAlarmWarn) -> None:
     # No selected item
     assert widget._get_selected_error_codes() == set()
 
