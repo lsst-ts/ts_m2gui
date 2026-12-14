@@ -111,3 +111,8 @@ The class diagrams are in [here](doc/uml).
 You can use the [Mermaid](https://mermaid.live) to read them.
 QT is an event-based framework and the signal plays an important role among classes.
 The `emit()` and `connect()` in the class diagrams mean the class **emits** a specific siganl or **connects** it to a specific callback function.
+
+## Version History
+
+The version history is maintained with the `towncrier` system.
+See [here](doc/news/README.rst) for the details.

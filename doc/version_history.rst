@@ -6,6 +6,8 @@
 Version History
 ##################
 
+.. towncrier release notes start
+
 .. _lsst.ts.m2gui-1.2.4:
 
 -------------
